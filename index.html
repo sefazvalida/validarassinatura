@@ -1,139 +1,76 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Validação de Documento</title>
-
-<style>
-body {
-  margin: 0;
-  font-family: Arial;
-  background: #f5f5f5;
-  text-align: center;
-}
-
-.topo {
-  background: #0f7f79;
-  color: white;
-  padding: 15px;
-  font-size: 20px;
-}
-
-.container {
-  margin-top: 80px;
-}
-
-input {
-  padding: 12px;
-  width: 250px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-}
-
-button {
-  padding: 12px 20px;
-  background: #0f7f79;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #0c5f5a;
-}
-
-.hidden {
-  display: none;
-}
-
-.sucesso {
-  color: green;
-  font-size: 20px;
-}
-
-.erro {
-  color: red;
-  font-size: 20px;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Documentos</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<div class="topo">
-  Validação de Documento Oficial
-</div>
+    <header class="topo">
+        <div class="topo-conteudo">
+            <img src="assets/logo-ceara.png"
+                 alt="Governo do Estado do Ceará">
+        </div>
+    </header>
 
-<div class="container">
+    <main class="pagina">
 
-  <input type="text" id="codigo" placeholder="Digite o código de validação">
-  <br><br>
-  <button onclick="validar()">Validar Documento</button>
+        <h1>Consulta de Documentos</h1>
 
-  <div id="sucesso" class="hidden">
-    <p class="sucesso">Documento válido ✅</p>
-    <p><strong>Nome:</strong> João Batista de Oliveira</p>
+        <div class="linha-titulo"></div>
 
-    <br>
-    <button onclick="baixarDocumento()">Baixar Documento 📄</button>
-  </div>
+        <form id="consulta-form">
 
-  <div id="erro" class="hidden">
-    <p class="erro">Documento não encontrado ❌</p>
-  </div>
+            <label for="codigo">Código Verificador</label>
 
-</div>
+            <input
+                type="text"
+                id="codigo"
+                name="codigo"
+                autocomplete="off"
+                required
+            >
 
-<script>
-function getParametroURL(nome) {
-  const urlParams = new URLSearchParams(window.location.search);
-  return urlParams.get(nome);
-}
+            <button type="submit">Consultar</button>
 
-function validar() {
-  const codigo = document.getElementById("codigo").value || getParametroURL("codigo");
+            <p id="mensagem" class="mensagem"></p>
 
-  const banco = {
-    "12345": {
-      nome: "João Batista de Oliveira",
-      arquivo: "docs/documento1.pdf"
-    }
-  };
+        </form>
 
-  if (banco[codigo]) {
-    document.getElementById("sucesso").classList.remove("hidden");
-    document.getElementById("erro").classList.add("hidden");
+    </main>
 
-    window.documentoAtual = banco[codigo].arquivo;
+    <script src="documentos.js"></script>
 
-    // download automático (opcional)
-    baixarDocumento();
-  } else {
-    document.getElementById("sucesso").classList.add("hidden");
-    document.getElementById("erro").classList.remove("hidden");
-  }
-}
+    <script>
+        const form = document.getElementById("consulta-form");
+        const campo = document.getElementById("codigo");
+        const mensagem = document.getElementById("mensagem");
 
-function baixarDocumento() {
-  if (!window.documentoAtual) return;
+        form.addEventListener("submit", function(event) {
 
-  const link = document.createElement("a");
-  link.href = window.documentoAtual;
-  link.download = "documento.pdf";
-  link.click();
-}
+            event.preventDefault();
 
-// valida automaticamente se vier com ?codigo=
-window.onload = function() {
-  const codigoURL = getParametroURL("codigo");
-  if (codigoURL) {
-    document.getElementById("codigo").value = codigoURL;
-    validar();
-  }
-};
-</script>
+            const codigo = campo.value.trim().toUpperCase();
+
+            if (!codigo) {
+                mensagem.textContent = "Informe o código verificador.";
+                return;
+            }
+
+            if (!DOCUMENTOS[codigo]) {
+                mensagem.textContent =
+                    "Documento não encontrado. Verifique o código informado.";
+                return;
+            }
+
+            window.location.href =
+                "documento.html?codigo=" + encodeURIComponent(codigo);
+
+        });
+    </script>
 
 </body>
 </html>
